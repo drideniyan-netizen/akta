@@ -8,6 +8,9 @@ pragma solidity ^0.8.20;
 /// false}; the authority is then EXERCISED (a large mint), the sealed state
 /// changes, and the frozen resolution rule (§1.4, state leg) resolves the
 /// verdict CONFIRMED. Every step is our own construction on testnet.
+/// (An earlier draft staged a mint as the state change; that was wrong —
+/// total supply is outside the seal (F8) and a mint changes no sealed
+/// variable. The authority-set transfer is the change the rule sees.)
 contract DemoToken {
     string public name = "AKTA Demo Subject";
     string public symbol = "ADS";
@@ -49,8 +52,16 @@ contract DemoToken {
         return true;
     }
 
-    /// The mint authority, held by the owner. Exercising it is the staged
-    /// sealed-state change the demo resolution turns on.
+    /// Transfer the authority set to a new address. This is the staged
+    /// sealed-state change the demo resolution turns on: the authority set
+    /// (§5 sealed variable 1) at the resolution block differs from the set
+    /// the verdict assessed at issuance.
+    function transferOwnership(address newOwner) external {
+        require(msg.sender == owner, "not authority");
+        owner = newOwner;
+    }
+
+    /// The mint authority, held by the owner.
     function mint(address to, uint256 amount) external {
         require(msg.sender == owner, "not authority");
         balanceOf[to] += amount;
