@@ -1,0 +1,11 @@
+{
+  "name": "akta",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "AKTA — the public trust record for AI agents. Resolver library, reference reader policy (frozen §3.3 table) and Index for the AKTA record schema on ENS.",
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  },
+  "engines": { "node": ">=18" }
+}

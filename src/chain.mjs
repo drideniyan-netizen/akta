@@ -14,13 +14,6 @@ function encodeCall(sig, argsHex) {
 }
 const word = (hexNoPrefix) => hexNoPrefix.padStart(64, '0');
 
-function encodeString(str) {
-  const bytes = new TextEncoder().encode(str);
-  const data = [...bytes].map((b) => b.toString(16).padStart(2, '0')).join('');
-  const padded = data.padEnd(Math.ceil(data.length / 64) * 64 || 64, '0');
-  return word('40') + word(bytes.length.toString(16)) + padded; // offset 0x40 after two words? see below
-}
-
 export class Rpc {
   constructor(url) { this.url = url; this.id = 0; }
   async call(method, params) {
