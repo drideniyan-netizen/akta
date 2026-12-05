@@ -1,0 +1,11 @@
+{
+  "publisher": "akta.navipal.eth",
+  "rulebookVersion": 1,
+  "description": "Publisher rulebook for the AKTA demo partition. The polarity table below is part of the committed rulebook artifact (frozen spec §1.4, answering D1): changing any polarity means changing this rulebook, which means a new rulebook hash and a version bump.",
+  "verdictEnums": [
+    { "value": "SOUND", "polarity": "POSITIVE", "meaning": "The publisher asserts the subject is sound to interact with." },
+    { "value": "DANGER", "polarity": "NEGATIVE", "meaning": "The publisher asserts the subject is dangerous to interact with." }
+  ],
+  "resolution": "Outcomes are a function of polarity through the two frozen legs of spec §1.4: the state leg first (a changed sealed state REFUTES a POSITIVE verdict and CONFIRMS a NEGATIVE one), then the price leg (median of 5 archive samples; a >=90% fall REFUTES POSITIVE / CONFIRMS NEGATIVE; a pool under $5,000 in-range depth on the majority of samples makes the price leg TAK-TERRESOLUSI).",
+  "subjects": "Token contracts on the demo universe (Sepolia constructions owned by the team for the Agentic Markets demo)."
+}

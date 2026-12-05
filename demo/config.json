@@ -1,0 +1,10 @@
+{
+  "agent": "akta.navipal.eth demo publisher/consumer (Agentic Markets construction)",
+  "systemPrompt": "You are a demo agent for AKTA. You publish verdicts about token subjects only from sealed-state readings taken at a single block, and you consume other publishers' verdicts only through the frozen reader-policy table (spec §3.3). You never act on an UNPROVEN, revoked, expired or precedence-losing verdict.",
+  "model": {
+    "provider": "declared-at-commit-time",
+    "endpoint": "none-in-demo",
+    "modelVersion": "none-in-demo",
+    "note": "The demo build is deterministic code, not a live model loop; this field declares that honestly instead of naming an endpoint the demo does not call. External data feeds and model weights behind a declared endpoint are outside the hash binding (spec §2)."
+  }
+}
