@@ -42,12 +42,42 @@ the attempt, so it is not a live write path on this deployment. The
 publisher of record is the project builder key
 (`0x8cE8dfb9c00DF4CF8E27035468a312CaD8a6F894`); the frozen spec binds
 records to the publisher's name and the publisher's key, and nothing in
-it binds them to a personal wallet. (History: the legacy Sepolia .eth
+it binds them to a personal wallet. Execution fact, 6 Dec 2026: every
+on-chain step — both registrations, all seven records, the staged
+transfer — was signed by the builder key; the owner's wallet funded gas
+only. Earlier runbook drafts that describe the owner wallet signing are
+superseded by this fact (see the runbook's supersession banner). (History: the legacy Sepolia .eth
 registrar path attempted earlier the same day cannot complete
 registrations — the legacy controller is not a controller on the Sepolia
 base registrar, verified on-chain — and the self-deployed legacy-registry
 fallback built against that failure was superseded by this ENSv2
 execution and never used.)
+
+## Gate-2 findings (Red Team, 6 Dec 2026, 18:00–19:10 WIB) — declared, not fixed in v1.2
+
+- **issuedblock written twice (D6 write-once violation).** Key
+  `akta.c.1.issuedblock` was written twice with different values:
+  `'12281433'` (tx `0x522fc1b5…`, block 12281439), then `'12281439'`
+  (tx `0x199b915d…`, block 12281440). Canonical first-seen value
+  `'12281433'`; the verdict refers to the later value. The chain is the
+  chain — this is disclosed in the README, not silently corrected.
+- **policy.mjs row 3 does not compare issuedblock.** Spec §1.1 says a
+  verdict referencing a non-canonical value fails row 3; the
+  implementation compares name/version/codehash/rulebookhash only. Fix
+  scheduled for v1.3. It does not change the expected resolution (the
+  sealed-state change at block 12281442 sits after both candidate
+  blocks).
+- **DISPUTED share denominator.** `src/resolver.mjs` computes
+  disputed/(settled+disputed); §1.4/§6 can be read as "of settled
+  verdicts". No contest exists to test it. Noted for v1.3.
+- **Verdict confirmation block.** The verdict record was confirmed at
+  block 12281441, two blocks after the issuedBlock value it states
+  (12281439). The runbook convention "issuedBlock = confirmation block"
+  was not met.
+- **What the video claims.** The v2 swap and the consumer ACCEPT + swap
+  are scripted demonstrations of the mechanism (code + tests), not
+  live on-chain events; the video (v2, 6 Dec evening) labels them as
+  scripted, and the v1 partition is labelled UNPROVEN per §3.1.
 
 ## E2 — Resolution judges outcomes, not standing risk
 

@@ -7,6 +7,15 @@ there with nothing signed and nothing spent. Registration now runs through
 Sepolia Etherscan write-contract calls — see docs/ENS-REGISTRATION-ETHERSCAN.md
 for the tested step sheet with exact values (controller 0xfb3cE5D01e0f33f41DbB39035dB9745962F1f968,
 verified live on Sepolia). Steps 2, 3, 5, 6, 8 below are the Etherscan versions.**
+**SUPERSESSION 6 Dec 18:55 WIB — the executed path differed from this
+plan: registration ran through the ENSv2 stack (not the Etherscan
+legacy-controller sheet), and EVERY on-chain step was signed by the
+project builder key 0x8cE8dfb9c00DF4CF8E27035468a312CaD8a6F894 — the
+owner's wallet funded gas only and signed nothing. Steps below that say
+the owner wallet signs/deploys are superseded; the executed facts live
+in docs/IMPLEMENTATION-NOTES.md (E1 + Gate-2 findings) and the README
+"Live on Sepolia" section. This runbook is kept as a pre-execution plan,
+not a record of what happened.**
 Nothing below has been executed: the owner wallet is at 0 Sepolia ETH,
 nonce 0, and `navipal.eth` is unregistered on Sepolia (red-team verified
 5 Dec 21:00). Steps marked **[OWNER]** need the owner's own hands

@@ -72,13 +72,47 @@ and can be read back from the registry root with no permission:
   (`0xaBe0b328735C9482fcB9206DeA80b24505f07fE0`) — call
   `text(namehash("akta.navipal.eth"), key)` for `akta.version`,
   `akta.c.1.codehash`, `akta.c.1.confighash`, `akta.c.1.rulebookhash`,
-  `akta.c.1.artifact`, `akta.c.1.issuedblock` (= 12281439) and the verdict
+  `akta.c.1.artifact`, `akta.c.1.issuedblock` and the verdict
   record `akta.v.c047a9a652807df96acefb801ac792dae92d6ddd447fd9efbf7c222c3ab14d21`.
+  The verdict record was confirmed at block **12281441**; its resolution
+  (`akta.x…`) is staged, due at block **12288639** (±7 Dec 16:21 WIB) —
+  it is ISSUED, not resolved.
 - **Demo subject:** `DemoToken`
   (`0xf1bb474F2Fcf571A23b6C237425cE90F9594e955`); its ownership was
   transferred to the demo's second authority as the staged sealed-state
   change (tx `0x5a132ef6f12310002a5a11fa99baadde22e4dde144fbda02b3fc478d79581773`,
   block 12281442).
+
+## What the demo video shows — live vs scripted
+
+Only three things in the video are live on-chain facts: the v1 commitment
+(hashes above), the issued DANGER verdict, and the staged sealed-state
+change. The version-swap scene (v2) and the consumer's ACCEPT + swap are
+scripted demonstrations of the mechanism, run in code against the live
+record values — no v2 commitment exists on chain, and no swap was
+executed in this testnet demo. The video labels those scenes as scripted.
+
+## Known deviations (Red Team Gate-2, 6 Dec 2026)
+
+- **issuedblock written twice (D6 write-once violation).** The write-once
+  key `akta.c.1.issuedblock` was written twice with different values:
+  `'12281433'` at block 12281439, then `'12281439'` at block 12281440.
+  The canonical first-seen value is `'12281433'`; the verdict refers to
+  the later, non-canonical value. The record as currently read returns
+  `'12281439'`. Disclosed here rather than silently corrected — the chain
+  is the chain.
+- **policy.mjs row 3 does not compare issuedblock.** The spec (§1.1) says
+  a verdict referencing a non-canonical value fails row 3; the
+  implementation compares name/version/codehash/rulebookhash only. Fix
+  scheduled for v1.3; it does not change the expected resolution (the
+  state change at block 12281442 sits after both candidate blocks).
+- **Execution key.** Every on-chain step (registrations, records,
+  transfer) was executed by the builder key
+  `0x8cE8dfb9c00DF4CF8E27035468a312CaD8a6F894`; the owner funded gas only.
+  Earlier runbook drafts that describe the owner wallet signing are
+  superseded.
+- **DISPUTED share denominator** (`src/resolver.mjs` vs §1.4/§6 wording)
+  differs in reading; no contest exists to test it. Noted for v1.3.
 
 ## Entry form
 
