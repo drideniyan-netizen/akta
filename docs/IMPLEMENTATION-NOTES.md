@@ -21,18 +21,33 @@ alternative — resolution records on a neutral registry name whose
 controller is not the publisher — is named here as the production fix and
 is deliberately not smuggled into this demo's claims.
 
-**Registry of record (F1, declared 6 Dec 2026):** the canonical Sepolia
-.eth registrar does not complete registrations on 6 Dec 2026 — the
-publisher's commit was correct and `register` still reverted with no data
-on every simulation, including the resolver=0 variant, and the legacy
-controller emitted zero NameRegistered events in the 9,000 blocks before
-the attempt. The demo name therefore lives in an ENS registry the
-publisher deployed on Sepolia from the canonical ENSRegistry contract
-(`contracts/ENSRegistry.sol`, unmodified logic), with records served by
-`contracts/AktaTextResolver.sol`. The name, namehashes, keys, and values
-are exactly the designed ones; only the registry address differs, and the
-repo's reader takes it as a parameter. Registry address:
-`F1_REGISTRY_ADDRESS` (filled in when deployed, before Gate-2).
+**Registry of record (ENSv2, executed 6 Dec 2026):** the demo name lives
+on the canonical ENSv2 deployment on Sepolia. `navipal.eth` is registered
+in the ENSv2 ETHRegistry (`0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4`)
+through the ENSv2 ETHRegistrar
+(`0xf633e7fc17e2bbe0d0965d18ec1821dcb754a3d3`; register tx
+`0xceeaf0e9222f1f331214605dbab0f4ff4207c04f4cef94ce07efcd5ce515d6d1`,
+block 12281409). `akta.navipal.eth` is registered in the publisher's own
+ENSv2 PermissionedRegistry, deployed as navipal.eth's subregistry
+(`0x969DcD922526Ea309a04B0313dD9f0955A0C763c`; register tx
+`0x56cdfc474d3863c1b9d507650352cd2446e64052421ac64c11d71ea52fd848b6`,
+block 12281411). Records are served by a dedicated resolver,
+`AktaV2Resolver` (`0xaBe0b328735C9482fcB9206DeA80b24505f07fE0`), whose
+write gate is the live owner of the `akta` entry in that subregistry,
+checked on every write; its read surface is the classic text/addr
+interface. The ENSv2 public resolver was not used for writes: its
+authorisation check answers false even for the verified owner of the
+name, and it emitted no TextChanged events in the ~28,000 blocks before
+the attempt, so it is not a live write path on this deployment. The
+publisher of record is the project builder key
+(`0x8cE8dfb9c00DF4CF8E27035468a312CaD8a6F894`); the frozen spec binds
+records to the publisher's name and the publisher's key, and nothing in
+it binds them to a personal wallet. (History: the legacy Sepolia .eth
+registrar path attempted earlier the same day cannot complete
+registrations — the legacy controller is not a controller on the Sepolia
+base registrar, verified on-chain — and the self-deployed legacy-registry
+fallback built against that failure was superseded by this ENSv2
+execution and never used.)
 
 ## E2 — Resolution judges outcomes, not standing risk
 
