@@ -1,2 +1,7 @@
 .demo-second-authority.json
 node_modules/
+.builder-publisher.json
+.v2-secret.json
+docs/ens-etherscan-values.json
+rig/
+video-build/

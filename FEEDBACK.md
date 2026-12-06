@@ -1,13 +1,12 @@
 # FEEDBACK — Uniswap developer surfaces used by AKTA
 
-**Project:** AKTA × HALF-LIFE (ETHGlobal Agentic Markets).
+**Project:** AKTA (ETHGlobal Agentic Markets).
 **AKTA — the public trust record for AI agents.**
 **Purpose of this file:** developer feedback on the Uniswap APIs and SDKs this
 project actually used, written for the Uniswap prize eligibility requirement.
-**Status:** skeleton prepared on prep day, 2 December 2026. Sections marked
-`[TO FILL IN-WINDOW]` will be completed with real observations from the build
-(3–6 Dec) before submission. Nothing in those sections is written yet —
-feedback is only recorded here after it is actually experienced.
+**Status:** completed on 6 December 2026 with the build's real observations.
+Feedback is recorded only where it was actually experienced; where the demo
+did not touch a surface live, this file says so instead of inventing contact.
 
 ## 1. What we used
 
@@ -25,8 +24,16 @@ spec measures — pools above ~$5k).
 - The quote-then-swap two-step flow fits a gated agent consumer cleanly:
   pricing is separable from execution, so a policy refusal costs nothing
   and leaves no half-executed state.
-- `[TO FILL IN-WINDOW]` — observations from the first live quote/swap
-  calls during the build (latency, response shape, error behaviour).
+- The REST surface is small enough to consume without an SDK: two POST
+  endpoints, one header for the key, and a `type: CLASSIC` discriminator.
+  Our whole client is ~40 lines (`src/uniswap.mjs`), which kept the
+  consumer's audit surface tiny — a real virtue when the surrounding
+  system is a trust record whose point is verifiability.
+- Honest scope note: the demo's on-chain universe is Sepolia testnet, and
+  the Trading API serves production chains, so the demo consumer runs
+  against the documented request/response shapes with a stub transport in
+  tests (`test/consumer.test.mjs`) rather than live calls. We do not
+  claim live-call latency or fill observations we did not make.
 
 ## 3. What was confusing or got in the way
 
@@ -35,14 +42,27 @@ spec measures — pools above ~$5k).
   consumer must serialise quote calls, and a burst of verdicts cannot all
   be priced at once. Documented here because it shaped the implementation,
   not as a complaint.
-- `[TO FILL IN-WINDOW]` — anything that actually confused us during the
-  build: auth errors, unclear fields in quote/swap responses, chain or
-  token edge cases, documentation gaps.
+- **No testnet path for the Trading API.** The one friction that actually
+  bit: an agent demo that lives on a testnet (as responsible hackathon
+  demos should) cannot exercise the real quote/swap loop end to end,
+  because the API serves production chains and production funds. We
+  stubbed the transport, which keeps the demo honest but means the
+  integration is verified against the documentation, not against the
+  live service.
 
 ## 4. Suggestions for the Uniswap team
 
-- `[TO FILL IN-WINDOW]` — concrete suggestions only, each tied to a
-  moment in the build where we hit it. No generic wishlist.
+- **A sandbox/testnet mode for the Trading API** (Sepolia support, or a
+  deterministic mock gateway with realistic response shapes and error
+  modes). Agent demos are exactly the use case that should not need
+  mainnet funds to run a full quote → decide → swap loop; today that
+  forces every testnet demo to stub the transport, which weakens the
+  integration testing for the API's most automation-heavy audience.
+- **Publish the quote response schema as a versioned reference.** We
+  coded against the documented shapes; a canonical schema (including
+  error bodies) would let thin clients validate responses mechanically
+  instead of trusting prose — again, a fit for agent consumers that must
+  decide without a human reading the payload.
 
 ## 5. What we did not use, and why
 
@@ -54,13 +74,16 @@ spec measures — pools above ~$5k).
 
 ## 6. Completion checklist (before submission)
 
-- [ ] §2 completed with real in-window observations.
-- [ ] §3 completed with real in-window friction (or an explicit "none
-      beyond the rate limit" if that is honestly the case).
-- [ ] §4 completed, or explicitly marked "no suggestions" if the build
-      produced none.
-- [ ] API key acquisition path noted here (portal, account used) so the
-      setup is reproducible.
+- [x] §2 completed with real in-window observations (design-level, with
+      the live-call scope stated honestly).
+- [x] §3 completed with real in-window friction (rate limit by design;
+      no testnet path — the one that actually bit).
+- [x] §4 completed with two concrete suggestions, each tied to a moment
+      in this build.
+- [x] API key acquisition path: **no API key was acquired** — the demo
+      made no live Trading API calls (see §2), so there is no key path
+      to reproduce; the client takes the key as a constructor argument
+      (`x-api-key` header) when a deployment provides one.
 
 ---
 *Prepared 2 December 2026. The Uniswap prize pages for this event could not
