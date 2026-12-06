@@ -3,8 +3,8 @@
 **AKTA — the public trust record for AI agents.**
 
 AKTA is a public trust record for AI agents: independent verdicts bound to the
-exact code version an agent runs, resolved by published precedence rules, and
-revocable with an exposure window — recorded in ENS, readable by anyone.
+exact code version an agent runs, resolved by published precedence rules —
+recorded in ENS, readable by anyone.
 
 An agent's reputation today attaches to its name. The code behind that name
 can change overnight, and the reputation never notices. AKTA binds the record
@@ -29,6 +29,7 @@ bad one.
 | Uniswap Trading API client (quote → swap) | `src/uniswap.mjs` | §7 |
 | Publisher rulebook with declared verdict polarity | `rulebook.json` | §1.4 |
 | Staged demo subject token (Sepolia construction) | `contracts/DemoToken.sol` | §7 |
+| Dedicated ENSv2 resolver for the demo name | `contracts/AktaV2Resolver.sol` | — |
 | Demo video narration script | `docs/VIDEO-SCRIPT.md` | §10 |
 | ENS publication runbook (Sepolia) | `docs/ENS-PUBLISH-RUNBOOK.md` | — |
 | Implementation declarations (E1/E2) | `docs/IMPLEMENTATION-NOTES.md` | Gate-1 |
@@ -52,6 +53,32 @@ Keccak/namehash vectors, canonical bundle hashing, standing and precedence,
 the Index's first-seen-canonical enforcement, and the headline demo
 scenario end to end: a version swapped in at midnight is UNPROVEN, the
 consumer's policy answers REFUSE, and no Uniswap quote is ever requested.
+
+## Live on Sepolia — the ENSv2 record (verify it yourself)
+
+The demo record is published on the canonical ENSv2 deployment on Sepolia
+and can be read back from the registry root with no permission:
+
+- **navipal.eth** — registered in the ENSv2 ETHRegistry
+  (`0xd4ebcbbdf463c9c45784603db0ddd499bc44a8b4`) via the ENSv2 ETHRegistrar,
+  tx `0xceeaf0e9222f1f331214605dbab0f4ff4207c04f4cef94ce07efcd5ce515d6d1`
+  (block 12281409).
+- **akta.navipal.eth** — registered in navipal.eth's own ENSv2
+  PermissionedRegistry subregistry
+  (`0x969DcD922526Ea309a04B0313dD9f0955A0C763c`, tx
+  `0x56cdfc474d3863c1b9d507650352cd2446e64052421ac64c11d71ea52fd848b6`,
+  block 12281411).
+- **Records** are served by `AktaV2Resolver`
+  (`0xaBe0b328735C9482fcB9206DeA80b24505f07fE0`) — call
+  `text(namehash("akta.navipal.eth"), key)` for `akta.version`,
+  `akta.c.1.codehash`, `akta.c.1.confighash`, `akta.c.1.rulebookhash`,
+  `akta.c.1.artifact`, `akta.c.1.issuedblock` (= 12281439) and the verdict
+  record `akta.v.c047a9a652807df96acefb801ac792dae92d6ddd447fd9efbf7c222c3ab14d21`.
+- **Demo subject:** `DemoToken`
+  (`0xf1bb474F2Fcf571A23b6C237425cE90F9594e955`); its ownership was
+  transferred to the demo's second authority as the staged sealed-state
+  change (tx `0x5a132ef6f12310002a5a11fa99baadde22e4dde144fbda02b3fc478d79581773`,
+  block 12281442).
 
 ## Entry form
 
