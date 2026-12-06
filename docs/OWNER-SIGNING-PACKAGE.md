@@ -1,31 +1,49 @@
 # Paket Tanda Tangan Owner — AKTA solo, Sepolia (SATU paket, bukan tetesan)
 
+> **PEMBARUAN F1 (6 Des 2026 ~15:30 WIB) — Fase A DIGANTI.** Registrar .eth
+> Sepolia kanonik tidak menyelesaikan pendaftaran hari ini (commit owner
+> benar; `register` revert tanpa data di semua simulasi termasuk varian
+> resolver=0; nol event NameRegistered dalam 9.000 blok). Fase A sekarang
+> mengikuti **docs/F1-SELF-REGISTRY-PACKAGE.md** (deploy registry ENS
+> kanonik + resolver oleh owner, 5 transaksi). Fase B dan D TIDAK berubah.
+> Fase C dan E mempertahankan kunci/nilai persis yang sama — hanya kontrak
+> penerima `setText`-nya yang berubah (resolver F1, bukan Public Resolver
+> kanonik). Total transaksi menjadi 15.
+
 **Untuk:** owner (dompet `0x1E8aDA71aA56A5dc5EcEA045d51A8dd53D722c43`).
 **Sudah selesai:** faucet — 0,05 ETH Sepolia terverifikasi on-chain oleh
 Manajer dan oleh pembaca rantai repo ini (blok Sepolia 12.277.154 saat
 paket ditulis). Saldo itu jauh lebih dari cukup untuk semua langkah di
 bawah; semuanya testnet, tanpa uang sungguhan.
-**Total transaksi tanda tangan owner: 8** (7 bila resolver sudah publik).
-**Perkiraan waktu duduk owner: ±25–35 menit** untuk Fase A–D; Fase E
-satu transaksi lagi ±24 jam sesudahnya.
+**Total transaksi tanda tangan owner: 14** (dulu 8 via aplikasi ENS — aplikasi
+itu hanya melayani mainnet, jadi jalurnya diganti Etherscan; lihat
+docs/ENS-REGISTRATION-ETHERSCAN.md untuk lembar langkah teruji dengan nilai
+persis).
+**Perkiraan waktu duduk owner: ±45–60 menit** untuk Fase A–D (tiap record
+kini satu transaksi); Fase E satu transaksi lagi ±24 jam sesudahnya.
 **Aturan main:** pastikan MetaMask selalu di jaringan **Sepolia**;
 setiap nilai ditempel persis (copy-paste, jangan ketik ulang hash).
 
 ---
 
-## FASE A — Nama ENS (3–4 transaksi)
+## FASE A — Nama ENS via Etherscan (4 transaksi — JANGAN buka app.ens.domains)
 
-1. Buka **https://app.ens.domains/** → hubungkan dompet → jaringan Sepolia.
-2. Cari `navipal.eth` → **Register** (durasi 1 tahun):
-   - Transaksi 1: *commit* → konfirmasi di MetaMask.
-   - Tunggu ±60 detik (hitungan mundur di layar) →
-   - Transaksi 2: *register* → konfirmasi.
-3. Buka **https://app.ens.domains/name/navipal.eth** → tab **Subdomains**
-   → **New subdomain** → isi `akta` → simpan.
-   - Transaksi 3: buat subdomain `akta.navipal.eth`.
-4. Buka profil `akta.navipal.eth` → periksa **Resolver** = *Public
-   Resolver*. Bila belum: Edit → pilih Public Resolver → simpan.
-   - Transaksi 4 (hanya bila perlu): set resolver.
+Aplikasi ENS hanya melayani mainnet ($8,01/tahun uang asli) — jangan dipakai.
+Ikuti **docs/ENS-REGISTRATION-ETHERSCAN.md** (langkah 1–4; semua nilai sudah
+dihitung dan terverifikasi dari rantai Sepolia, tinggal copy-paste):
+
+1. Halaman *write-contract* controller Sepolia → fungsi **commit** → tempel
+   commitment → konfirmasi.
+   - Transaksi 1: *commit*.
+2. Tunggu ≥60 detik → fungsi **register** → isi tuple persis seperti lembar
+   (termasuk secret + value 0.00312500000000349 ETH) → konfirmasi.
+   - Transaksi 2: *register* — `navipal.eth` kini milik dompet owner.
+3. Halaman *write-contract* registry Sepolia → fungsi **setSubnodeOwner**
+   → isi node/label/owner dari lembar → konfirmasi.
+   - Transaksi 3: subdomain `akta.navipal.eth` dibuat.
+4. Halaman yang sama → fungsi **setResolver** → isi node + resolver dari
+   lembar → konfirmasi.
+   - Transaksi 4: resolver `akta.navipal.eth` = Public Resolver.
 
 **Laporkan ke Manajer:** "nama siap" (hash transaksi bila mudah disalin).
 
@@ -49,10 +67,12 @@ Builder menghitung 7 nilai record (akta.version, lima akta.c.1.*,
 akta.v.<id>) begitu alamat token masuk — blok penerbitan dibaca langsung
 dari rantai saat itu — dan mengirim daftar tempelnya lewat Manajer.
 
-1. Buka profil `akta.navipal.eth` di aplikasi ENS → **Records** →
-   **Text records** → tambahkan ke-7 record persis seperti daftar.
-2. **Save** → konfirmasi.
-   - Transaksi 6: penerbitan komitmen + vonis.
+1. Buka halaman *write-contract* Public Resolver Sepolia (tautan di lembar
+   langkah) → fungsi **setText** → node = namehash `akta.navipal.eth`
+   (ada di lembar) → key + value dari daftar builder.
+2. Ulangi untuk ke-7 record — **satu record = satu transaksi**.
+   - Transaksi 6–12: penerbitan komitmen + vonis (6 record komitmen +
+     1 record vonis).
 
 **Laporkan ke Manajer:** hash transaksi.
 
@@ -75,9 +95,10 @@ Aturan beku §1.4: blok resolusi = blok penerbitan vonis + 7.200 blok
 (±24 jam). Builder mengirim **waktu persis + satu nilai record** begitu
 bloknya tiba.
 
-1. Profil `akta.navipal.eth` → **Records** → tambahkan record
-   `akta.x.<id>` dengan nilai yang dikirim → **Save** → konfirmasi.
-   - Transaksi 8: penerbitan resolusi (E1).
+1. Halaman *write-contract* Public Resolver Sepolia → fungsi **setText**
+   → node dari lembar → key `akta.x.<id>` → value dari builder →
+   konfirmasi.
+   - Transaksi 14: penerbitan resolusi (E1).
 2. **Kirim hash transaksi ke Manajer segera** — pasangan hash + blok itu
    bukti Gate-2 untuk E1 (record resolusi hidup di nama penerbit, ditulis
    kunci penerbit sebagai resolver of record — terdeklarasi di
@@ -93,3 +114,8 @@ bloknya tiba.
   membandingkan keduanya.
 - Tidak ada langkah di paket ini yang menyentuh mainnet, dana sungguhan,
   atau dompet selain dompet owner di Sepolia.
+- Jalur aplikasi ENS dipensiunkan 6 Des pagi: halaman app.ens.domains hanya
+  melayani mainnet (harga $8,01/tahun uang asli) — owner berhenti di sana
+  tanpa menandatangani apa pun. Jalur Etherscan di atas terverifikasi
+  langsung dari rantai Sepolia (controller aktif, nama tersedia, harga
+  0.00312500000000349 ETH, komitmen dihitung dari kontrak itu sendiri).

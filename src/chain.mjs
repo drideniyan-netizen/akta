@@ -44,10 +44,14 @@ function decodeString(hex) {
   return new TextDecoder().decode(bytes);
 }
 
-/** Read one ENS text record. Returns '' when unset. */
-export async function readTextRecord(rpc, name, key) {
+/** Read one ENS text record. Returns '' when unset. The registry defaults
+ *  to the canonical Sepolia registry; pass another registry address to read
+ *  a name living in a different registry (the F1 self-deployed registry —
+ *  see docs/F1-SELF-REGISTRY-PACKAGE.md). The record semantics are the
+ *  standard ones either way: registry.resolver(node), then text(node, key). */
+export async function readTextRecord(rpc, name, key, registry = SEPOLIA_REGISTRY) {
   const node = namehash(name);
-  const resolverHex = await rpc.ethCall(SEPOLIA_REGISTRY, encodeCall('resolver(bytes32)', [word(node)]));
+  const resolverHex = await rpc.ethCall(registry, encodeCall('resolver(bytes32)', [word(node)]));
   const resolver = decodeAddress(resolverHex);
   if (/^0x0{40}$/.test(resolver)) return '';
   // text(bytes32,string): args = node, then offset(0x40), length, data
@@ -62,10 +66,10 @@ export async function readTextRecord(rpc, name, key) {
 
 /** Read the full AKTA record set of one name (all keys the schema defines
  *  for the versions/verdicts discovered through the version pointer). */
-export async function readAktaRecords(rpc, name, verdictIds = []) {
+export async function readAktaRecords(rpc, name, verdictIds = [], registry = SEPOLIA_REGISTRY) {
   const records = [];
   const push = async (key) => {
-    const value = await readTextRecord(rpc, name, key);
+    const value = await readTextRecord(rpc, name, key, registry);
     if (value !== '') records.push({ key, value });
   };
   await push('akta.version');

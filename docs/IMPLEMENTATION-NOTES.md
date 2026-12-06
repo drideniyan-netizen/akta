@@ -21,6 +21,19 @@ alternative — resolution records on a neutral registry name whose
 controller is not the publisher — is named here as the production fix and
 is deliberately not smuggled into this demo's claims.
 
+**Registry of record (F1, declared 6 Dec 2026):** the canonical Sepolia
+.eth registrar does not complete registrations on 6 Dec 2026 — the
+publisher's commit was correct and `register` still reverted with no data
+on every simulation, including the resolver=0 variant, and the legacy
+controller emitted zero NameRegistered events in the 9,000 blocks before
+the attempt. The demo name therefore lives in an ENS registry the
+publisher deployed on Sepolia from the canonical ENSRegistry contract
+(`contracts/ENSRegistry.sol`, unmodified logic), with records served by
+`contracts/AktaTextResolver.sol`. The name, namehashes, keys, and values
+are exactly the designed ones; only the registry address differs, and the
+repo's reader takes it as a parameter. Registry address:
+`F1_REGISTRY_ADDRESS` (filled in when deployed, before Gate-2).
+
 ## E2 — Resolution judges outcomes, not standing risk
 
 The staged NEGATIVE verdict in the demo is outcome-shaped by construction
